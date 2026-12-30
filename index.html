@@ -5,324 +5,91 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZARDINI DRIVE</title>
-
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #f4f5f7;
-  color: #17191c;
-}
-
-header {
-  height: 66px;
-  background: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 22px;
-  border-bottom: 1px solid #e9e9e9;
-  position: relative;
-  z-index: 5;
-}
-
-.logo {
-  font-size: 19px;
-  font-weight: 850;
-  letter-spacing: 1.8px;
-}
-
-.logo span {
-  color: #c99d45;
-}
-
-.status {
-  font-size: 12px;
-  color: #278b57;
-  font-weight: 650;
-}
-
-main {
-  display: grid;
-  grid-template-columns: 380px 1fr;
-  height: calc(100vh - 66px);
-  min-height: 570px;
-}
-
-.panel {
-  background: white;
-  padding: 25px 22px;
-  overflow-y: auto;
-  z-index: 2;
-}
-
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: #a0a0a0;
-  font-weight: 750;
-  margin-bottom: 9px;
-}
-
-h1 {
-  font-size: 28px;
-  letter-spacing: -1px;
-  margin-bottom: 8px;
-}
-
-.subtitle {
-  color: #888;
-  font-size: 13px;
-  margin-bottom: 26px;
-}
-
-.section-title {
-  font-size: 13px;
-  font-weight: 750;
-  margin-bottom: 13px;
-}
-
-.location-box {
-  border: 1px solid #e8e8e8;
-  border-radius: 14px;
-  padding: 15px;
-  margin-bottom: 12px;
-}
-
-.location-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #c99d45;
-  flex-shrink: 0;
-}
-
-.dot.end {
-  background: #202328;
-}
-
-.location-input {
-  width: 100%;
-  border: none;
-  outline: none;
-  font-size: 14px;
-  color: #222;
-  background: transparent;
-}
-
-.location-divider {
-  height: 1px;
-  background: #eee;
-  margin: 14px 0;
-}
-
-.route-button {
-  width: 100%;
-  border: none;
-  background: #17191c;
-  color: white;
-  padding: 16px;
-  border-radius: 13px;
-  font-size: 14px;
-  font-weight: 700;
-  margin: 7px 0 25px;
-  cursor: pointer;
-}
-
-.route-button:active {
-  transform: scale(.99);
-}
-
-.driver-card {
-  border: 1px solid #ededed;
-  border-radius: 17px;
-  padding: 17px;
-}
-
-.driver-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.driver-name {
-  font-size: 17px;
-  font-weight: 750;
-}
-
-.driver-label {
-  color: #999;
-  font-size: 11px;
-  margin-top: 4px;
-}
-
-.car {
-  font-size: 34px;
-  background: #f5f5f5;
-  border-radius: 12px;
-  width: 62px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-}
-
-.driver-info {
-  border-top: 1px solid #eee;
-  padding-top: 13px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #888;
-}
-
-.driver-info strong {
-  color: #222;
-}
-
-.results {
-  display: none;
-  background: #f8f6f1;
-  padding: 16px;
-  border-radius: 13px;
-  margin: -10px 0 22px;
-}
-
-.results strong {
-  font-size: 22px;
-}
-
-.results p {
-  font-size: 12px;
-  color: #777;
-  margin-top: 5px;
-}
-
-#map {
-  width: 100%;
-  height: 100%;
-  background: #e8e9e8;
-}
-
-.map-note {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  background: white;
-  border-radius: 12px;
-  padding: 11px 15px;
-  font-size: 11px;
-  color: #777;
-  box-shadow: 0 3px 15px #00000012;
-  z-index: 1;
-}
-
-#message {
-  font-size: 12px;
-  color: #b66b32;
-  margin: -15px 0 18px;
-  min-height: 15px;
-}
-
-@media(max-width: 760px) {
-  header {
-    height: 60px;
-  }
-
-  main {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 60px);
-    min-height: 0;
-  }
-
-  #map {
-    order: 1;
-    height: 48%;
-    min-height: 230px;
-  }
-
-  .panel {
-    order: 2;
-    flex: 1;
-    padding: 20px;
-  }
-
-  h1 {
-    font-size: 24px;
-  }
-
-  .subtitle {
-    margin-bottom: 18px;
-  }
-
-  .map-note {
-    bottom: auto;
-    top: 75px;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f5f7;color:#17191c}
+header{height:66px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #e9e9e9;position:relative;z-index:5}
+.logo{font-size:19px;font-weight:850;letter-spacing:1.8px}
+.logo span{color:#c99d45}
+.status{font-size:12px;color:#278b57;font-weight:650}
+main{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 66px);min-height:570px}
+.panel{background:white;padding:25px 22px;overflow-y:auto;z-index:2}
+.eyebrow{font-size:11px;letter-spacing:1.5px;color:#a0a0a0;font-weight:750;margin-bottom:9px}
+h1{font-size:28px;letter-spacing:-1px;margin-bottom:8px}
+.subtitle{color:#888;font-size:13px;margin-bottom:26px}
+.section-title{font-size:13px;font-weight:750;margin-bottom:13px}
+.location-box{border:1px solid #e8e8e8;border-radius:14px;padding:15px;margin-bottom:12px}
+.location-row{display:flex;gap:12px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#c99d45;flex-shrink:0}
+.dot.end{background:#202328}
+.location-input{width:100%;border:none;outline:none;font-size:14px;color:#222;background:transparent}
+.location-divider{height:1px;background:#eee;margin:14px 0}
+button{cursor:pointer}
+.route-button,.gps-button{width:100%;border:none;padding:16px;border-radius:13px;font-size:14px;font-weight:700}
+.route-button{background:#17191c;color:white;margin:7px 0 25px}
+.gps-button{background:#f3f0e9;color:#29251d;margin-top:14px}
+.driver-card{border:1px solid #ededed;border-radius:17px;padding:17px}
+.driver-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.driver-name{font-size:17px;font-weight:750}
+.driver-label{color:#999;font-size:11px;margin-top:4px}
+.car{font-size:34px;background:#f5f5f5;border-radius:12px;width:62px;height:58px;display:grid;place-items:center}
+.driver-info{border-top:1px solid #eee;padding-top:13px;display:flex;justify-content:space-between;font-size:12px;color:#888}
+.driver-info strong{color:#222}
+.results{display:none;background:#f8f6f1;padding:16px;border-radius:13px;margin:-10px 0 22px}
+.results strong{font-size:22px}
+.results p{font-size:12px;color:#777;margin-top:5px}
+#map{width:100%;height:100%;background:#e8e9e8}
+#message{font-size:12px;color:#b66b32;margin:-15px 0 18px;min-height:15px}
+.car-marker{width:48px;height:48px;border-radius:50%;background:white;border:2px solid #c99d45;box-shadow:0 4px 16px #0003;display:grid;place-items:center;font-size:27px}
+.car-marker:after{content:"";position:absolute;bottom:-6px;width:10px;height:10px;background:white;border-right:2px solid #c99d45;border-bottom:2px solid #c99d45;transform:rotate(45deg)}
+.maplibregl-marker{z-index:3}
+@media(max-width:760px){
+header{height:60px}
+main{display:flex;flex-direction:column;height:calc(100vh - 60px);min-height:0}
+#map{order:1;height:48%;min-height:230px}
+.panel{order:2;flex:1;padding:20px}
+h1{font-size:24px}
+.subtitle{margin-bottom:18px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">ZARDINI <span>DRIVE</span></div>
   <div class="status">● SERVIZIO ATTIVO</div>
 </header>
 
 <main>
-
 <section class="panel">
-
   <div class="eyebrow">IL TUO VIAGGIO</div>
   <h1>Buon viaggio.</h1>
   <p class="subtitle">Organizza il tuo tragitto in pochi secondi.</p>
 
   <div class="section-title">Percorso</div>
-
   <div class="location-box">
     <div class="location-row">
       <span class="dot"></span>
-      <input id="start" class="location-input"
-        placeholder="Inserisci la partenza">
+      <input id="start" class="location-input" placeholder="Inserisci la partenza">
     </div>
-
     <div class="location-divider"></div>
-
     <div class="location-row">
       <span class="dot end"></span>
-      <input id="end" class="location-input"
-        placeholder="Inserisci la destinazione">
+      <input id="end" class="location-input" placeholder="Inserisci la destinazione">
     </div>
   </div>
 
-  <button class="route-button" onclick="calculateRoute()">
-    Calcola percorso →
-  </button>
-
+  <button class="route-button" onclick="calculateRoute()">Calcola percorso →</button>
   <div id="message"></div>
 
   <div class="results" id="results">
     <strong id="distance">--</strong>
-    <p id="duration">Tempo stimato: --</p>
+    <p id="duration">Tempo di guida stimato: --</p>
   </div>
 
   <div class="section-title">Il tuo autista</div>
-
   <div class="driver-card">
     <div class="driver-top">
       <div>
@@ -331,149 +98,167 @@ h1 {
       </div>
       <div class="car">🚗</div>
     </div>
-
     <div class="driver-info">
       <span>Veicolo</span>
       <strong>Toyota Aygo</strong>
     </div>
   </div>
 
+  <button class="gps-button" onclick="activateGPS()">◎ Aggiorna posizione autista</button>
 </section>
 
 <div id="map"></div>
-
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-
 <script>
 const map = new maplibregl.Map({
-  container: 'map',
-  style: 'https://tiles.openfreemap.org/styles/positron',
-  center: [9.1900, 45.4642],
-  zoom: 12.5
+  container:'map',
+  style:'https://tiles.openfreemap.org/styles/positron',
+  center:[9.1900,45.4642],
+  zoom:13
 });
 
-map.addControl(new maplibregl.NavigationControl(), 'top-right');
+map.addControl(new maplibregl.NavigationControl(),'top-right');
 
-let startMarker = null;
-let endMarker = null;
+let startMarker=null;
+let endMarker=null;
+let driverMarker=null;
+let gpsWatch=null;
 
-map.on('load', () => {
-  map.resize();
-});
+function createCarMarker(){
+  const element=document.createElement('div');
+  element.className='car-marker';
+  element.textContent='🚗';
 
-async function geocode(address) {
-  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='
-    + encodeURIComponent(address + ', Milano, Italia');
-
-  const response = await fetch(url);
-  const data = await response.json();
-
-  if (!data.length) {
-    throw new Error('Indirizzo non trovato: ' + address);
-  }
-
-  return [
-    Number(data[0].lon),
-    Number(data[0].lat)
-  ];
+  driverMarker=new maplibregl.Marker({
+    element:element,
+    anchor:'center'
+  })
+  .setLngLat([9.1900,45.4642])
+  .addTo(map);
 }
 
-async function calculateRoute() {
-  const start = document.getElementById('start').value.trim();
-  const end = document.getElementById('end').value.trim();
-  const message = document.getElementById('message');
-  const results = document.getElementById('results');
+map.on('load',()=>{
+  map.resize();
+  createCarMarker();
+});
 
-  if (!start || !end) {
-    message.textContent = 'Inserisci entrambi gli indirizzi.';
+async function geocode(address){
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='
+    +encodeURIComponent(address+', Milano, Italia');
+
+  const response=await fetch(url);
+  if(!response.ok) throw new Error('Errore nella ricerca dell’indirizzo.');
+
+  const data=await response.json();
+  if(!data.length) throw new Error('Indirizzo non trovato: '+address);
+
+  return [Number(data[0].lon),Number(data[0].lat)];
+}
+
+async function calculateRoute(){
+  const start=document.getElementById('start').value.trim();
+  const end=document.getElementById('end').value.trim();
+  const message=document.getElementById('message');
+  const results=document.getElementById('results');
+
+  if(!start||!end){
+    message.textContent='Inserisci entrambi gli indirizzi.';
     return;
   }
 
-  message.textContent = 'Sto calcolando il percorso...';
-  results.style.display = 'none';
+  message.textContent='Sto calcolando il percorso...';
+  results.style.display='none';
 
-  try {
-    const a = await geocode(start);
-    const b = await geocode(end);
+  try{
+    const a=await geocode(start);
+    const b=await geocode(end);
 
-    const url =
-      `https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson`;
+    const url=`https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson`;
+    const response=await fetch(url);
+    const data=await response.json();
 
-    const response = await fetch(url);
-    const data = await response.json();
-
-    if (data.code !== 'Ok' || !data.routes.length) {
+    if(data.code!=='Ok'||!data.routes.length)
       throw new Error('Percorso non disponibile.');
-    }
 
-    const route = data.routes[0];
+    const route=data.routes[0];
 
-    if (map.getSource('route')) {
+    if(map.getSource('route')){
       map.removeLayer('route-line');
       map.removeSource('route');
     }
 
-    map.addSource('route', {
-      type: 'geojson',
-      data: {
-        type: 'Feature',
-        geometry: route.geometry,
-        properties: {}
+    map.addSource('route',{
+      type:'geojson',
+      data:{
+        type:'Feature',
+        geometry:route.geometry,
+        properties:{}
       }
     });
 
     map.addLayer({
-      id: 'route-line',
-      type: 'line',
-      source: 'route',
-      layout: {
-        'line-join': 'round',
-        'line-cap': 'round'
-      },
-      paint: {
-        'line-color': '#c99d45',
-        'line-width': 5
-      }
+      id:'route-line',
+      type:'line',
+      source:'route',
+      layout:{'line-join':'round','line-cap':'round'},
+      paint:{'line-color':'#c99d45','line-width':5}
     });
 
-    if (startMarker) startMarker.remove();
-    if (endMarker) endMarker.remove();
+    if(startMarker)startMarker.remove();
+    if(endMarker)endMarker.remove();
 
-    startMarker = new maplibregl.Marker({color: '#c99d45'})
-      .setLngLat(a)
-      .addTo(map);
+    startMarker=new maplibregl.Marker({color:'#c99d45'})
+      .setLngLat(a).addTo(map);
 
-    endMarker = new maplibregl.Marker({color: '#17191c'})
-      .setLngLat(b)
-      .addTo(map);
+    endMarker=new maplibregl.Marker({color:'#17191c'})
+      .setLngLat(b).addTo(map);
 
-    const bounds = new maplibregl.LngLatBounds(a, a);
+    const bounds=new maplibregl.LngLatBounds(a,a);
     bounds.extend(b);
+    map.fitBounds(bounds,{padding:75,maxZoom:15,duration:1000});
 
-    map.fitBounds(bounds, {
-      padding: 75,
-      maxZoom: 15,
-      duration: 1000
-    });
+    document.getElementById('distance').textContent=
+      (route.distance/1000).toFixed(1)+' km';
 
-    const km = (route.distance / 1000).toFixed(1);
-    const minutes = Math.round(route.duration / 60);
+    document.getElementById('duration').textContent=
+      'Tempo di guida stimato: '+Math.round(route.duration/60)+' minuti';
 
-    document.getElementById('distance').textContent = km + ' km';
-    document.getElementById('duration').textContent =
-      'Tempo di guida stimato: ' + minutes + ' minuti';
-
-    results.style.display = 'block';
-    message.textContent = '';
-
-  } catch (error) {
-    message.textContent = error.message ||
-      'Non riesco a calcolare il percorso. Riprova.';
+    results.style.display='block';
+    message.textContent='';
+  }catch(error){
+    message.textContent=error.message||'Errore. Riprova.';
   }
 }
-</script>
 
+function activateGPS(){
+  const message=document.getElementById('message');
+
+  if(!navigator.geolocation){
+    message.textContent='Il dispositivo non supporta la geolocalizzazione.';
+    return;
+  }
+
+  message.textContent='Attendo il permesso per usare il GPS...';
+
+  navigator.geolocation.getCurrentPosition(
+    position=>{
+      const coords=[
+        position.coords.longitude,
+        position.coords.latitude
+      ];
+
+      driverMarker.setLngLat(coords);
+      map.flyTo({center:coords,zoom:15,duration:1000});
+      message.textContent='Posizione del dispositivo aggiornata.';
+    },
+    error=>{
+      message.textContent='Posizione non disponibile. Controlla i permessi GPS.';
+    },
+    {enableHighAccuracy:true,timeout:15000}
+  );
+}
+</script>
 </body>
 </html>

@@ -25,11 +25,15 @@ button{width:100%;border:0;border-radius:11px;padding:14px;font-weight:bold;font
 .card{border:1px solid #eee;border-radius:14px;padding:15px;margin-top:12px}
 .driver{display:flex;justify-content:space-between;align-items:center}
 .car{font-size:32px}
-.small{font-size:12px;color:#888;margin-top:5px}
+.small{font-size:12px;color:#888;margin-top:5px;line-height:1.5}
 #map{height:100%;width:100%}
 #message,#gpsMessage{font-size:12px;color:#a66b27;line-height:1.5;margin:8px 0}
 #results{display:none;background:#f8f6f1;padding:13px;border-radius:12px;margin:12px 0}
 #results strong{font-size:21px}
+#etaBox{display:none;background:#17191c;color:white;padding:17px;border-radius:14px;margin:14px 0}
+#etaBox .eta-label{font-size:11px;color:#d6b77a;font-weight:bold;letter-spacing:1.5px}
+#etaMinutes{font-size:34px;font-weight:900;margin:7px 0}
+#etaDescription{font-size:12px;color:#ddd;line-height:1.5}
 .car-marker{width:48px;height:48px;border-radius:50%;background:white;border:2px solid #c99d45;box-shadow:0 4px 16px #0004;display:grid;place-items:center;font-size:27px}
 .hidden{display:none}
 @media(max-width:760px){
@@ -40,7 +44,6 @@ main{display:flex;flex-direction:column;height:calc(100vh - 65px)}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">ZARDINI <span>DRIVE</span></div>
   <div class="status">● SERVIZIO ATTIVO</div>
@@ -70,6 +73,13 @@ main{display:flex;flex-direction:column;height:calc(100vh - 65px)}
   <input id="end" placeholder="Indirizzo di destinazione">
   <button class="primary" onclick="calculateRoute()">Calcola percorso →</button>
   <div id="message"></div>
+
+  <div id="etaBox">
+    <div class="eta-label">ATTESA AUTISTA</div>
+    <div id="etaMinutes">-- min</div>
+    <div id="etaDescription">Inserisci il punto di partenza per calcolare l'attesa.</div>
+  </div>
+
   <div id="results">
     <strong id="distance">--</strong>
     <div class="small" id="duration"></div>
@@ -86,7 +96,6 @@ main{display:flex;flex-direction:column;height:calc(100vh - 65px)}
     <div id="gpsMessage">Accesso autista non effettuato.</div>
   </div>
 </section>
-
 <div id="map"></div>
 </main>
 
@@ -112,6 +121,9 @@ let driverMarker;
 let gpsWatch=null;
 let startMarker=null;
 let endMarker=null;
+let latestDriverPosition=null;
+let pickupCoordinates=null;
+let lastEtaRequest=0;
 
 function setStatus(text){
   document.getElementById('locationStatus').textContent=text;
@@ -133,12 +145,16 @@ function createDriverMarker(position){
 }
 
 function showDriverPosition(lng,lat,moveMap=false){
+  latestDriverPosition=[lng,lat];
+
   if(!driverMarker) createDriverMarker([lng,lat]);
   else driverMarker.setLngLat([lng,lat]);
 
   setStatus('Posizione aggiornata');
 
   if(moveMap) map.flyTo({center:[lng,lat],zoom:15});
+
+  updatePickupEta();
 }
 
 async function loadDriverPosition(){
@@ -263,6 +279,47 @@ async function geocode(address){
   return [Number(data[0].lon),Number(data[0].lat)];
 }
 
+async function updatePickupEta(force=false){
+  if(!pickupCoordinates || !latestDriverPosition) return;
+
+  const now=Date.now();
+
+  // Evita troppe richieste al servizio di calcolo percorsi.
+  if(!force && now-lastEtaRequest<15000) return;
+
+  lastEtaRequest=now;
+
+  const etaBox=document.getElementById('etaBox');
+  const etaMinutes=document.getElementById('etaMinutes');
+  const etaDescription=document.getElementById('etaDescription');
+
+  etaBox.style.display='block';
+  etaMinutes.textContent='...';
+  etaDescription.textContent='Aggiornamento del tempo di attesa...';
+
+  try{
+    const driver=latestDriverPosition;
+    const pickup=pickupCoordinates;
+
+    const url=`https://router.project-osrm.org/route/v1/driving/${driver[0]},${driver[1]};${pickup[0]},${pickup[1]}?overview=false`;
+
+    const response=await fetch(url);
+    const data=await response.json();
+
+    if(data.code!=='Ok' || !data.routes || !data.routes.length){
+      throw new Error('Percorso non disponibile');
+    }
+
+    const minutes=Math.max(1,Math.round(data.routes[0].duration/60));
+
+    etaMinutes.textContent=minutes+' min';
+    etaDescription.textContent='Tempo stimato dalla posizione attuale di Emanuele al tuo punto di partenza. Si aggiorna con il GPS.';
+  }catch(error){
+    etaMinutes.textContent='-- min';
+    etaDescription.textContent='Non è stato possibile calcolare l’attesa. Riprova tra poco.';
+  }
+}
+
 async function calculateRoute(){
   const aText=document.getElementById('start').value.trim();
   const bText=document.getElementById('end').value.trim();
@@ -278,6 +335,8 @@ async function calculateRoute(){
   try{
     const a=await geocode(aText);
     const b=await geocode(bText);
+
+    pickupCoordinates=a;
 
     const url=`https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson`;
     const response=await fetch(url);
@@ -321,8 +380,18 @@ async function calculateRoute(){
     map.fitBounds(bounds,{padding:65});
 
     document.getElementById('distance').textContent=(route.distance/1000).toFixed(1)+' km';
-    document.getElementById('duration').textContent='Tempo stimato: '+Math.round(route.duration/60)+' minuti (senza traffico in tempo reale)';
+    document.getElementById('duration').textContent='Tempo stimato del viaggio: '+Math.round(route.duration/60)+' minuti (senza traffico in tempo reale)';
     document.getElementById('results').style.display='block';
+
+    document.getElementById('etaBox').style.display='block';
+
+    if(latestDriverPosition){
+      await updatePickupEta(true);
+    }else{
+      document.getElementById('etaMinutes').textContent='-- min';
+      document.getElementById('etaDescription').textContent='In attesa della posizione GPS dell’autista.';
+    }
+
     message.textContent='Percorso calcolato!';
   }catch(error){
     message.textContent=error.message;
